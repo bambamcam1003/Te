@@ -21,6 +21,13 @@ standard `.pcap` file for inspection in Wireshark.
   (`data/`), capped at a rolling 5,000-packet window.
 - `ui/` is a small Jetpack Compose UI: a live packet list with filtering, a detail screen with a
   hex dump, and PCAP export via the system "Save As" picker.
+- A second **Hardware** tab (`ui/HardwareScreen.kt`, `hardware/`) shows live-updating device
+  stats: per-core CPU frequency, SoC temperature, battery level/temperature/voltage/status, RAM
+  usage, and storage usage. `hardware/CpuFrequencyReader.kt` and `hardware/ThermalReader.kt` read
+  sysfs (`/sys/devices/system/cpu/.../cpufreq`, `/sys/class/thermal/thermal_zone*`); the rest comes
+  from `BatteryManager`, `ActivityManager.MemoryInfo`, and `StatFs`. Many OEMs restrict sysfs
+  access for non-root apps, so CPU frequency/temperature may show "N/A" on some devices — this is
+  a platform restriction, not a bug.
 
 **Known limitation:** the TCP relay (`TcpSessionManager`) is a deliberately simplified state
 machine — it assumes in-order delivery from the local kernel (true in practice for this use case),
@@ -48,3 +55,5 @@ Android Studio and run it.
 3. Tap a packet to see its parsed headers and full hex dump.
 4. Use the filter field to narrow by IP, port, or protocol.
 5. Tap the share icon to export the current capture as a `.pcap` file (openable in Wireshark).
+6. Switch to the **Hardware** tab (bottom navigation) to see live CPU, battery, memory, and
+   storage stats, refreshed every second.
